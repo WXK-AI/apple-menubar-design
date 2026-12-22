@@ -8,7 +8,7 @@ Keep detailed conditional guidance in `references/` and link it from the entrypo
 
 Before opening a pull request:
 
-1. Run `python3 scripts/validate.py` with `requirements-dev.txt` installed.
+1. Run `python3 scripts/validate.py` and `python3 -m unittest discover -s tests` with `requirements-dev.txt` installed. This needs Python 3.10 or later.
 2. Explain the user-facing benefit and the evidence for the change.
 3. Identify any remaining runtime or visual verification limits.
 

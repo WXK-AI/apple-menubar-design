@@ -36,7 +36,7 @@ The skill targets **macOS**. It does not turn websites into imitation Mac apps, 
 
 - Codex, to use the skill.
 - Git and Python 3 for the manual installer. The installer uses only the Python standard library.
-- Python 3 with PyYAML (pinned in `requirements-dev.txt`) to run the validation checks. CI uses Python 3.12.
+- Python 3.10 or later with PyYAML (pinned in `requirements-dev.txt`), only to run the validation checks. The Python that comes with Apple's command line tools can be older; it is enough for the installer. CI uses Python 3.12.
 
 ## Install
 
@@ -61,11 +61,13 @@ cd apple-menubar-design
 python3 scripts/install.py
 ```
 
-By default the installer copies the skill into `$CODEX_HOME/skills` when `CODEX_HOME` is set, and into `~/.codex/skills` otherwise. To install into a different parent skills directory, pass `--dest`:
+By default the installer copies the skill into `$CODEX_HOME/skills` when `CODEX_HOME` is set, and into `~/.codex/skills` otherwise. This is the same place Codex's own `skill-installer` uses. Codex's documentation now names `~/.agents/skills` as the user skills directory, and Codex reads both. To install there, or into any other parent skills directory, pass `--dest`:
 
 ```sh
-python3 scripts/install.py --dest /path/to/skills
+python3 scripts/install.py --dest ~/.agents/skills
 ```
+
+Use one location only, so that Codex doesn't list the skill twice.
 
 The installer stages a complete copy first and refuses to overwrite an existing `apple-menubar-design` directory. To update, review the new version, then move or remove the old skill directory and run the installer again.
 
@@ -144,6 +146,7 @@ The Langfuse reference contributes technical lessons about state, status-label s
 ├── scripts/
 │   ├── install.py                 # Copies the skill into a Codex skills directory
 │   └── validate.py                # Packaging checks, run locally and in CI
+├── tests/                         # Tests for both scripts
 ├── docs/
 │   ├── VISUALS.md                 # Visual direction and image provenance
 │   └── images/                    # Light and dark macOS 27 design studies
@@ -155,19 +158,21 @@ The Langfuse reference contributes technical lessons about state, status-label s
 
 ## Validation
 
-CI runs `scripts/validate.py` on every push to `main` and on every pull request. Run the same checks locally:
+CI runs `scripts/validate.py` and the script tests on macOS, Linux, and Windows, on every push to `main` and on every pull request. Run the same checks locally:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python scripts/validate.py
+.venv/bin/python -m unittest discover -s tests
 ```
 
-The script checks that:
+The validation script checks that:
 
 - `SKILL.md` has YAML frontmatter, its `name` matches the skill folder, and it has a description.
 - The short description in `agents/openai.yaml` is 25 to 64 characters long.
-- The README, `CONTRIBUTING.md`, and the skill's Markdown contain no personal filesystem paths and no broken local links or image references.
+- The README, `CONTRIBUTING.md`, and the Markdown in `docs/` and the skill contain no personal filesystem paths and no broken local links or image references.
+- The skill's own links stay inside the skill folder, so they still work once it is installed.
 - Both preview images are complete, valid PNG files.
 - The installer produces an exact copy of the skill and refuses to overwrite an existing installation.
 
